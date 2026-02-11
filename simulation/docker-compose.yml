@@ -1,0 +1,172 @@
+# WireGuard 5-Node Mesh Simulation
+# Each node connects to all other nodes
+# Exporter runs on each node at :9586
+
+services:
+  # Build the exporter first
+  exporter-builder:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: wireguard_exporter:latest
+    entrypoint: ["echo", "Exporter image built"]
+
+  node1:
+    build:
+      context: .
+      dockerfile: Dockerfile.simulation
+    image: wg-simulation-node:latest
+    container_name: wg-node1
+    hostname: node1
+    environment:
+      - NODE_NAME=node1
+      - NODE_ID=1
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.src_valid_mark=1
+    volumes:
+      - ./configs/wg0-node1.conf:/etc/wireguard/wg0.conf:ro
+    networks:
+      wg-mesh:
+        ipv4_address: 172.20.0.11
+    ports:
+      - "9586:9586"
+    depends_on:
+      exporter-builder:
+        condition: service_completed_successfully
+
+  node2:
+    build:
+      context: .
+      dockerfile: Dockerfile.simulation
+    image: wg-simulation-node:latest
+    container_name: wg-node2
+    hostname: node2
+    environment:
+      - NODE_NAME=node2
+      - NODE_ID=2
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.src_valid_mark=1
+    volumes:
+      - ./configs/wg0-node2.conf:/etc/wireguard/wg0.conf:ro
+    networks:
+      wg-mesh:
+        ipv4_address: 172.20.0.12
+    ports:
+      - "9587:9586"
+    depends_on:
+      exporter-builder:
+        condition: service_completed_successfully
+
+  node3:
+    build:
+      context: .
+      dockerfile: Dockerfile.simulation
+    image: wg-simulation-node:latest
+    container_name: wg-node3
+    hostname: node3
+    environment:
+      - NODE_NAME=node3
+      - NODE_ID=3
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.src_valid_mark=1
+    volumes:
+      - ./configs/wg0-node3.conf:/etc/wireguard/wg0.conf:ro
+    networks:
+      wg-mesh:
+        ipv4_address: 172.20.0.13
+    ports:
+      - "9588:9586"
+    depends_on:
+      exporter-builder:
+        condition: service_completed_successfully
+
+  node4:
+    build:
+      context: .
+      dockerfile: Dockerfile.simulation
+    image: wg-simulation-node:latest
+    container_name: wg-node4
+    hostname: node4
+    environment:
+      - NODE_NAME=node4
+      - NODE_ID=4
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.src_valid_mark=1
+    volumes:
+      - ./configs/wg0-node4.conf:/etc/wireguard/wg0.conf:ro
+    networks:
+      wg-mesh:
+        ipv4_address: 172.20.0.14
+    ports:
+      - "9589:9586"
+    depends_on:
+      exporter-builder:
+        condition: service_completed_successfully
+
+  node5:
+    build:
+      context: .
+      dockerfile: Dockerfile.simulation
+    image: wg-simulation-node:latest
+    container_name: wg-node5
+    hostname: node5
+    environment:
+      - NODE_NAME=node5
+      - NODE_ID=5
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.src_valid_mark=1
+    volumes:
+      - ./configs/wg0-node5.conf:/etc/wireguard/wg0.conf:ro
+    networks:
+      wg-mesh:
+        ipv4_address: 172.20.0.15
+    ports:
+      - "9590:9586"
+    depends_on:
+      exporter-builder:
+        condition: service_completed_successfully
+
+  # Optional: Prometheus to scrape all nodes
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: wg-prometheus
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9091:9090"
+    networks:
+      wg-mesh:
+        ipv4_address: 172.20.0.100
+    depends_on:
+      - node1
+      - node2
+      - node3
+      - node4
+      - node5
+
+networks:
+  wg-mesh:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24

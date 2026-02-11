@@ -1,0 +1,38 @@
+# Ubuntu 24.04 WireGuard Node with Exporter
+FROM ubuntu:24.04 AS base
+
+# Prevent interactive prompts during installation
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Install WireGuard and dependencies
+RUN apt-get update && apt-get install -y \
+    wireguard \
+    wireguard-tools \
+    iproute2 \
+    iptables \
+    net-tools \
+    iputils-ping \
+    curl \
+    wget \
+    procps \
+    ca-certificates \
+    kmod \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create directories
+RUN mkdir -p /etc/wireguard /opt/exporter
+
+# Copy the exporter binary from the builder image
+COPY --from=wireguard_exporter:latest /usr/local/bin/wireguard_exporter /opt/exporter/wireguard_exporter
+RUN chmod +x /opt/exporter/wireguard_exporter
+
+# Copy entrypoint script
+COPY scripts/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+# Expose WireGuard and metrics ports
+EXPOSE 51820/udp
+EXPOSE 9586
+
+# Start via entrypoint
+ENTRYPOINT ["/entrypoint.sh"]
