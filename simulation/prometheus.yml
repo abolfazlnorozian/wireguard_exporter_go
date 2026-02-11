@@ -1,0 +1,25 @@
+# Prometheus configuration for WireGuard mesh simulation
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Scrape all 5 WireGuard nodes
+  - job_name: 'wireguard'
+    static_configs:
+      - targets:
+        - 'node1:9586'
+        - 'node2:9586'
+        - 'node3:9586'
+        - 'node4:9586'
+        - 'node5:9586'
+    relabel_configs:
+      - source_labels: [__address__]
+        regex: '([^:]+):.*'
+        target_label: node
+        replacement: '${1}'
+
+  # Prometheus self-monitoring
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
