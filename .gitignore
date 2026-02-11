@@ -4,7 +4,8 @@
 *.dll
 *.so
 *.dylib
-wireguard_exporter
+/wireguard_exporter
+/build/wireguard_exporter
 
 # Build directory
 build/
