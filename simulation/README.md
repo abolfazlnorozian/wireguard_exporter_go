@@ -17,12 +17,15 @@ docker compose up -d
 
 | Service | URL |
 |---------|-----|
+| Grafana Dashboard | http://localhost:3001 |
+| Prometheus | http://localhost:9091 |
 | Node 1 Metrics | http://localhost:9586/metrics |
 | Node 2 Metrics | http://localhost:9587/metrics |
 | Node 3 Metrics | http://localhost:9588/metrics |
 | Node 4 Metrics | http://localhost:9589/metrics |
 | Node 5 Metrics | http://localhost:9590/metrics |
-| Prometheus | http://localhost:9091 |
+
+Grafana has anonymous access enabled (no login required).
 
 ## Commands
 
